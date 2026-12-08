@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>贝壳鲜生 FreshShell</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="app">
+    <!-- 未登录态 -->
+    <section id="auth-view" class="auth-screen hidden">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <svg class="auth-logo-svg" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#1b5e3a" />
+            <path d="M20 8C13.2 8 8.5 13.4 8.5 20.5c0 4.8 3 8.8 7.3 10.2L20 23.2l4.2 7.5c4.3-1.4 7.3-5.4 7.3-10.2C31.5 13.4 26.8 8 20 8z" fill="#e6f4ec"/>
+            <path d="M20 10v13.2M20 23.2l-5.8-9.2M20 23.2l5.8-9.2M20 23.2l-8.8-3.8M20 23.2l8.8-3.8" stroke="#1b5e3a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="auth-brand-title">贝壳鲜生 <span>FreshShell</span></div>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-action="switch-auth-tab" data-tab="login">登录</button>
+          <button type="button" class="auth-tab" data-action="switch-auth-tab" data-tab="register">注册</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">账号</label>
+            <input id="login-username" name="username" type="text" required autocomplete="username" placeholder="请输入账号" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">密码</label>
+            <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="请输入密码" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">登录</button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-username">账号</label>
+              <input id="reg-username" name="username" type="text" required placeholder="设置登录账号" />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">密码</label>
+              <input id="reg-password" name="password" type="password" required placeholder="不少于 6 位" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-real-name">姓名</label>
+              <input id="reg-real-name" name="real_name" type="text" required placeholder="请输入真实姓名" />
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">手机号</label>
+              <input id="reg-phone" name="phone" type="tel" required placeholder="请输入手机号" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-card-no">校园卡号</label>
+            <input id="reg-card-no" name="campus_card_no" type="text" required placeholder="请输入校园卡号" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">注册</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 已登录态 -->
+    <section id="main-view" class="main-shell hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-brand">
+            <svg class="topbar-logo" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="2" y="2" width="36" height="36" rx="10" fill="#2e7d52" />
+              <path d="M20 8C13.2 8 8.5 13.4 8.5 20.5c0 4.8 3 8.8 7.3 10.2L20 23.2l4.2 7.5c4.3-1.4 7.3-5.4 7.3-10.2C31.5 13.4 26.8 8 20 8z" fill="#e6f4ec"/>
+              <path d="M20 10v13.2M20 23.2l-5.8-9.2M20 23.2l5.8-9.2M20 23.2l-8.8-3.8M20 23.2l8.8-3.8" stroke="#1b5e3a" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div class="brand-title-row">
+              <span class="brand-cn">贝壳鲜生</span>
+              <span class="brand-en">FreshShell</span>
+            </div>
+          </div>
+
+          <div id="topbar-role-switcher" class="topbar-role-switcher"></div>
+
+          <div class="topbar-right">
+            <div id="topbar-member-strip" class="topbar-member-strip"></div>
+            <div id="topbar-user-info" class="topbar-user-info"></div>
+            <button type="button" class="btn btn-outline-light btn-sm" data-action="logout">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <nav id="subnav-bar" class="subnav-bar" aria-label="主导航"></nav>
+
+      <main id="workspace-content" class="workspace-container"></main>
+    </section>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">操作</h3>
+        <button type="button" class="modal-close-btn" data-action="close-modal" aria-label="关闭">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

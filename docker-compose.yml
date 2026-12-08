@@ -1,0 +1,79 @@
+services:
+  db:
+    image: enmotech/opengauss-lite:5.1.0
+    container_name: freshshell-opengauss
+    privileged: true
+    shm_size: 512m
+    restart: unless-stopped
+    environment:
+      GS_PASSWORD: Fresh@2026
+      TZ: Asia/Shanghai
+    ports:
+      - "15432:5432"
+    volumes:
+      - opengauss_data:/var/lib/opengauss/data
+      - ./db/initdb.d:/docker-entrypoint-initdb.d:ro
+      - ./db/sql:/opt/freshshell_sql:ro
+    networks:
+      - freshshell_net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "su - omm -c \"gsql -h 127.0.0.1 -p 5432 -U freshshell -W 'Fresh@2026' -d freshshell -c 'SELECT COUNT(*) FROM shelf_zone;'\" >/dev/null 2>&1"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  backend:
+    build:
+      context: ./backend
+    container_name: freshshell-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: freshshell
+      DB_USER: freshshell
+      DB_PASSWORD: Fresh@2026
+      APP_SECRET: freshshell-ustb-2026-secret-key
+      TZ: Asia/Shanghai
+    networks:
+      - freshshell_net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: freshshell-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    networks:
+      - freshshell_net
+
+volumes:
+  opengauss_data:
+
+networks:
+  freshshell_net:
+    driver: bridge
